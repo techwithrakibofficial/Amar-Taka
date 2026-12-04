@@ -321,7 +321,7 @@ export function SettingsScreen() {
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-mint-500 via-mint-300 to-violet-400"
-                style={{ width: '45%' }}
+                style={{ width: '70%' }}
               />
             </div>
           </div>

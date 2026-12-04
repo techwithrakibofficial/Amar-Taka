@@ -1,0 +1,13 @@
+# MODULE 3 PROMPT (45% -> 70%): Guest-to-Account Auto-Sync, Profile Directory & 2FA
+Act as a Principal Android Architect & Full-Stack Engineer.
+Project: Amar Taka (আমার টাকা) | Package: com.techsomadhan.amartaka | Repo: https://github.com/techwithrakibofficial/Amar-Taka.git
+
+STEP 0 — MANDATORY PREVIOUS MODULE AUDIT:
+Inspect `PROJECT_STATE.md`, existing `src/` files, and recent commits in `~/Amar-Taka`. Preserve all working Module 1 & Module 2 UI, i18n, Smart Visual Effects, offline ledger/backup, and Adaptive Icons without duplication.
+
+EXECUTION TASKS:
+1. Guest-to-Account Auto-Sync: Keep full 100% offline Guest usage without login. When a user signs up or logs in via Email, Phone, or Facebook OAuth using Supabase Free Tier (`VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY`), automatically migrate and sync all offline local ledger/category data to their cloud account without duplicates or data loss.
+2. User Profile & Social Directory: Build a Profile screen with profile picture upload & client-side image compression, multiple phone numbers manager with per-number usage labels/notes, and verified profile links for Facebook ID, WhatsApp, Telegram, and TikTok, with Bengali & English labels.
+3. Two-Factor Authentication (2FA): Add free offline TOTP Authenticator App setup (secret/URI/QR support) + backup recovery codes + free Email OTP verification flow.
+4. Add unit tests for guest-to-account merge/deduplication, profile validation, and 2FA/TOTP/recovery code logic.
+5. Update `PROJECT_STATE.md` (Progress: 70%) and `Amar-Taka-A-to-Z-Roadmap.md` (check off Module 3), remove `module3_prompt.txt`, run build & tests safely, commit cleanly (`feat(module-3): add guest-to-account sync, profile directory & 2FA`), and `git push origin main`.

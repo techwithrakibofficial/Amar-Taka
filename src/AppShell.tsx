@@ -8,6 +8,7 @@ import { useI18n } from './i18n/I18nProvider'
 import type { TransactionType } from './domain/types'
 import { HomeScreen } from './screens/HomeScreen'
 import { LedgerScreen } from './screens/LedgerScreen'
+import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 
@@ -37,6 +38,7 @@ export function AppShell() {
       />
     ),
     reports: <ReportsScreen />,
+    profile: <ProfileScreen />,
     settings: <SettingsScreen />,
   }
 
@@ -44,6 +46,7 @@ export function AppShell() {
     home: 'nav.home',
     ledger: 'nav.ledger',
     reports: 'nav.reports',
+    profile: 'nav.profile',
     settings: 'nav.settings',
   } as const
 

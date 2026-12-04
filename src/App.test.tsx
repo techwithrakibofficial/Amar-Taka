@@ -8,7 +8,7 @@ describe('Amar Taka shell', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Amar Taka' })).toBeInTheDocument()
     expect(screen.getByText('Personal Income & Expense Manager')).toBeInTheDocument()
-    expect(screen.getByText('Your live ledger is ready')).toBeInTheDocument()
+    expect(screen.getByText('Your account-ready ledger')).toBeInTheDocument()
   })
 
   it('switches to Bangla and back instantly', async () => {
@@ -47,9 +47,20 @@ describe('Amar Taka shell', () => {
     expect(window.localStorage.getItem('amartaka.effects')).toBe('off')
   })
 
-  it('exposes the primary navigation with four tabs', () => {
+  it('exposes the primary navigation with five tabs', () => {
     render(<App />)
     const navigation = screen.getByRole('navigation', { name: 'Primary' })
-    expect(navigation.querySelectorAll('button')).toHaveLength(4)
+    expect(navigation.querySelectorAll('button')).toHaveLength(5)
+  })
+
+  it('opens the profile directory tab', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Profile' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Profile directory' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText(/guest/i).length).toBeGreaterThan(0)
   })
 })

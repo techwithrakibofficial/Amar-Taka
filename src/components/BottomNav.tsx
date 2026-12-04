@@ -1,18 +1,30 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../i18n/I18nProvider'
 import { useEffects } from '../effects/EffectsProvider'
-import { HomeIcon, LedgerIcon, ReportsIcon, SettingsIcon } from './Icons'
+import {
+  HomeIcon,
+  LedgerIcon,
+  ProfileIcon,
+  ReportsIcon,
+  SettingsIcon,
+} from './Icons'
 
-export type TabId = 'home' | 'ledger' | 'reports' | 'settings'
+export type TabId = 'home' | 'ledger' | 'reports' | 'profile' | 'settings'
 
 const TABS: Array<{
   id: TabId
-  label: 'nav.home' | 'nav.ledger' | 'nav.reports' | 'nav.settings'
+  label:
+    | 'nav.home'
+    | 'nav.ledger'
+    | 'nav.reports'
+    | 'nav.profile'
+    | 'nav.settings'
   icon: (props: { className?: string }) => ReactNode
 }> = [
   { id: 'home', label: 'nav.home', icon: HomeIcon },
   { id: 'ledger', label: 'nav.ledger', icon: LedgerIcon },
   { id: 'reports', label: 'nav.reports', icon: ReportsIcon },
+  { id: 'profile', label: 'nav.profile', icon: ProfileIcon },
   { id: 'settings', label: 'nav.settings', icon: SettingsIcon },
 ]
 

@@ -83,6 +83,8 @@ export interface LedgerContextValue {
   toggleRecurringRule: (id: string) => void
   deleteRecurringRule: (id: string) => void
   importBackup: (payload: BackupPayload) => BackupMergeSummary
+  /** Replaces the local state with an already-merged cloud snapshot. */
+  adoptLedgerState: (next: LedgerState) => void
   resetLedger: () => void
 }
 
@@ -324,6 +326,10 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     [state],
   )
 
+  const adoptLedgerState = useCallback((next: LedgerState) => {
+    setState(materializeNow(next))
+  }, [])
+
   const resetLedger = useCallback(() => {
     setState(createEmptyLedgerState())
   }, [])
@@ -343,6 +349,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       toggleRecurringRule,
       deleteRecurringRule,
       importBackup,
+      adoptLedgerState,
       resetLedger,
     }),
     [
@@ -357,6 +364,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       toggleRecurringRule,
       deleteRecurringRule,
       importBackup,
+      adoptLedgerState,
       resetLedger,
     ],
   )

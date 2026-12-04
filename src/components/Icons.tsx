@@ -232,3 +232,126 @@ export function FilterIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function ProfileIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M4.5 21c.6-4 3.4-6 7.5-6s6.9 2 7.5 6" />
+    </svg>
+  )
+}
+
+export function LockIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+      <path d="M12 14.5v2.5" />
+    </svg>
+  )
+}
+
+export function PhoneIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M6.5 3.5 9 4.2l1 3.4-2 1.4a12 12 0 0 0 6.9 6.9l1.4-2 3.4 1 .7 2.5a2 2 0 0 1-1.8 2.5C11.4 20.6 3.4 12.6 4 5.3a2 2 0 0 1 2.5-1.8Z" />
+    </svg>
+  )
+}
+
+export function MailIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  )
+}
+
+export function CloudIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M7 18.5h10a4 4 0 0 0 .6-8 5.5 5.5 0 0 0-10.6-1.2A4.4 4.4 0 0 0 7 18.5Z" />
+    </svg>
+  )
+}
+
+export function CopyIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a3 3 0 0 0-3 3v6.5A2.5 2.5 0 0 0 5.5 15" />
+    </svg>
+  )
+}
+
+export function RefreshIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M20 11a8 8 0 0 0-14.7-4M4 5v4h4" />
+      <path d="M4 13a8 8 0 0 0 14.7 4M20 19v-4h-4" />
+    </svg>
+  )
+}
+
+export function CameraIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 8.5h3l1.4-2h7.2l1.4 2h3a1.5 1.5 0 0 1 1.5 1.5v8A2.5 2.5 0 0 1 19 20.5H5a2.5 2.5 0 0 1-2.5-2.5V10A1.5 1.5 0 0 1 4 8.5Z" />
+      <circle cx="12" cy="14" r="3.2" />
+    </svg>
+  )
+}
+
+export function KeyIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="8" cy="9" r="4" />
+      <path d="m11 12 8 8M16 17l2-2M19 20l2-2" />
+    </svg>
+  )
+}
+
+export function LinkIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 1 0-5.7-5.7L11.5 7" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 1 0 5.7 5.7l1.3-1.5" />
+    </svg>
+  )
+}
+
+export function FacebookIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M14.5 21v-7h2.6l.5-3h-3.1V9.2c0-.9.3-1.5 1.6-1.5H18V5.1c-.4-.1-1.4-.1-2.5-.1-2.5 0-4 1.5-4 4.2V11H8.8v3h2.7v7" />
+    </svg>
+  )
+}
+
+export function WhatsAppIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z" />
+      <path d="M9 8.3c.3-.5 1-.4 1.2 0l.9 1.4c.2.3.1.7-.2 1l-.5.5a5.5 5.5 0 0 0 2.4 2.4l.5-.5c.3-.3.7-.4 1-.2l1.4.9c.4.2.5.9 0 1.2-1.2.8-2.3.7-3.6.1a8.4 8.4 0 0 1-4.1-4.1c-.6-1.3-.7-2.4.1-3.6Z" />
+    </svg>
+  )
+}
+
+export function TelegramIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m21 4.5-3.2 15.2c-.2 1-.8 1.2-1.6.8l-4.4-3.2-2.1 2c-.2.2-.4.4-.9.4l.3-4.5 8.2-7.4c.4-.3-.1-.5-.6-.2L7.5 14 3.2 12.6c-1-.3-1-.9.2-1.4L19.7 4.5c.8-.3 1.5.2 1.3 0Z" />
+    </svg>
+  )
+}
+
+export function TikTokIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M14 4v10.3a3.7 3.7 0 1 1-3.2-3.7" />
+      <path d="M14 4c.4 2.4 2 3.8 4.5 4" />
+    </svg>
+  )
+}

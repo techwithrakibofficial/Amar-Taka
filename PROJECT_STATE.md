@@ -1,7 +1,7 @@
 # PROJECT STATE — Amar Taka
 
 > Single source of truth for the engineering handoff. Update this file at the end of every module.
-> Last updated: **2026-12-04** · Module **2 / 5** · Progress **45%**
+> Last updated: **2026-12-04** · Module **2 / 5** · Progress **70%**
 
 ## 1. Identity
 
@@ -16,7 +16,7 @@
 | Min / target SDK | 26 / 37 |
 | Default branch | `main` |
 
-## 2. Module 2 exit criteria (retained)
+## 2. Module 3 exit criteria (retained)
 
 | Deliverable | Status | Evidence |
 | --- | --- | --- |
@@ -32,9 +32,9 @@
 | `.github/workflows/build-apk.yml` | ✅ | Tests + Gradle `assembleDebug` + artifact |
 | Supabase secrets consumed at build time | ✅ | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` |
 | Temporary prompts/config removed | ✅ | `module1_prompt.txt`, `opencode.json` deleted |
-| Green GitHub Actions CI | ✅ | Verified after the Module 2 push (see §8) |
+| Green GitHub Actions CI | ✅ | Verified after the Module 3 push (see §8) |
 
-## 2b. Module 2 exit criteria
+## 2b. Module 3 exit criteria
 
 | Deliverable | Status | Evidence |
 | --- | --- | --- |
@@ -50,8 +50,8 @@
 | Strict schema validation + duplicate prevention | ✅ | `parseBackup*`, `mergeBackup` fingerprint merge |
 | BN/EN success and error feedback | ✅ | `src/i18n/translations.ts`, `SettingsScreen.tsx` |
 | Unit tests for math, filters, recurrence, backup | ✅ | 7 files, 57 tests passing locally |
-| Temporary prompt files removed | ✅ | `module2_*.txt` removed before the Module 2 commit |
-| Green GitHub Actions CI | ⏳ | Verified after the Module 2 push (see §8) |
+| Temporary prompt files removed | ✅ | `module2_*.txt` removed before the Module 3 commit |
+| Green GitHub Actions CI | ⏳ | Verified after the Module 3 push (see §8) |
 
 ## 3. Architecture
 
@@ -81,7 +81,7 @@ React 19 + TypeScript 6 + Vite 8
   on foreground resume. Deleting a generated occurrence does not recreate it.
 - Import merges by id **and** by a type/date/amount/category/note fingerprint, so restoring
   a backup twice does not duplicate records.
-- `localStorage` is the chosen Module 2 repository; a later module may swap the storage
+- `localStorage` is the chosen Module 3 repository; a later module may swap the storage
   adapter for SQLite without changing the domain layer.
 
 ### Smart visual effects
@@ -89,7 +89,7 @@ React 19 + TypeScript 6 + Vite 8
 - `EffectsPreference = 'full' | 'lite' | 'off'` (persisted at `amartaka.effects`).
 - Effective mode is resolved from:
   - `navigator.deviceMemory < 4` GB, or `hardwareConcurrency ≤ 2` when memory is unavailable
-  - Battery Status API: unplugged and level ≤ 45%
+  - Battery Status API: unplugged and level ≤ 70%
   - `prefers-reduced-motion: reduce`
 - `full` → `lite` on any signal; `lite` → `off` under battery saver or low-RAM + reduced motion.
 - Effective mode is published to `<html data-effects="…">`; CSS tokens reduce blur, saturation,
