@@ -30,3 +30,6 @@ keystore.properties
 *.njsproj
 *.sln
 *.sw?
+auto_run.sh
+opencode.json
+master_autonomous_prompt.txt
