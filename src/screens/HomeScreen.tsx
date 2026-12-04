@@ -1,11 +1,20 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../i18n/I18nProvider'
-import { formatBDT } from '../i18n/format'
+import { formatMonth } from '../i18n/format'
 import { useEffects } from '../effects/EffectsProvider'
+import { useLedger } from '../data/LedgerProvider'
+import {
+  calculateMonthlySummary,
+  calculateTotals,
+} from '../domain/finance'
+import { categoryById } from '../domain/categories'
+import type { TransactionType } from '../domain/types'
+import { AnimatedAmount } from '../components/AnimatedAmount'
 import { AppFooter } from '../components/AppFooter'
 import { EmptyState } from '../components/EmptyState'
 import { GlassCard } from '../components/GlassCard'
 import { Reveal } from '../components/Reveal'
+import { TransactionItem } from '../components/TransactionItem'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -16,15 +25,21 @@ import {
   WalletIcon,
 } from '../components/Icons'
 
-const SUMMARY = { income: 0, expense: 0, savings: 0, balance: 0 }
-
 export function HomeScreen({
   onNavigate,
 }: {
-  onNavigate: (tab: 'ledger' | 'reports') => void
+  onNavigate: (
+    tab: 'ledger' | 'reports',
+    action?: TransactionType,
+  ) => void
 }) {
   const { t, lang } = useI18n()
   const { autoApplied } = useEffects()
+  const { transactions, categories, currentMonth } = useLedger()
+
+  const totals = calculateTotals(transactions)
+  const monthly = calculateMonthlySummary(transactions, currentMonth)
+  const recent = transactions.slice(0, 4)
 
   return (
     <div className="space-y-4">
@@ -46,19 +61,19 @@ export function HomeScreen({
                   <span className="dot-live h-1.5 w-1.5 rounded-full bg-mint-300" />
                   {t('home.balance')}
                 </p>
-                <p
-                  className="amount-digits mt-2 text-[34px] font-extrabold leading-none tracking-tight"
-                  aria-label={`${t('home.balance')} ${formatBDT(SUMMARY.balance, lang)}`}
-                >
-                  <span className="text-gradient">
-                    {formatBDT(SUMMARY.balance, lang)}
-                  </span>
+                <p className="amount-digits mt-2 text-[34px] font-extrabold leading-none tracking-tight">
+                  <AnimatedAmount
+                    value={totals.balance}
+                    className="text-gradient"
+                  />
                 </p>
-                <p className="mt-2 text-[11px] text-white/40">{t('home.balanceHint')}</p>
+                <p className="mt-2 text-[11px] text-white/40">
+                  {t('home.balanceHint')}
+                </p>
               </div>
 
               <span className="glass-pill shrink-0 px-2.5 py-1 text-[10px] font-semibold text-white/60">
-                {t('home.thisMonth')}
+                {formatMonth(currentMonth, lang)}
               </span>
             </div>
 
@@ -68,18 +83,20 @@ export function HomeScreen({
                   <ArrowDownIcon className="h-3.5 w-3.5" />
                   {t('home.income')}
                 </p>
-                <p className="amount-digits mt-1 text-[15px] font-bold text-white">
-                  {formatBDT(SUMMARY.income, lang)}
-                </p>
+                <AnimatedAmount
+                  value={monthly.income}
+                  className="amount-digits mt-1 block text-[15px] font-bold text-white"
+                />
               </div>
               <div className="rounded-2xl border border-rose-400/20 bg-rose-400/[0.08] px-3 py-2.5">
                 <p className="flex items-center gap-1.5 text-[10px] font-medium text-rose-400/90">
                   <ArrowUpIcon className="h-3.5 w-3.5" />
                   {t('home.expense')}
                 </p>
-                <p className="amount-digits mt-1 text-[15px] font-bold text-white">
-                  {formatBDT(SUMMARY.expense, lang)}
-                </p>
+                <AnimatedAmount
+                  value={monthly.expense}
+                  className="amount-digits mt-1 block text-[15px] font-bold text-white"
+                />
               </div>
             </div>
           </div>
@@ -90,7 +107,7 @@ export function HomeScreen({
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={() => onNavigate('ledger')}
+            onClick={() => onNavigate('ledger', 'income')}
             className="glass group flex items-center gap-2.5 p-3 text-left transition-transform active:scale-[0.98]"
           >
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-mint-400/25 bg-mint-400/15 text-mint-300">
@@ -101,14 +118,14 @@ export function HomeScreen({
                 {t('home.addIncome')}
               </span>
               <span className="block text-[9px] text-white/35">
-                {t('common.comingSoon')}
+                {t('home.thisMonth')}
               </span>
             </span>
           </button>
 
           <button
             type="button"
-            onClick={() => onNavigate('ledger')}
+            onClick={() => onNavigate('ledger', 'expense')}
             className="glass group flex items-center gap-2.5 p-3 text-left transition-transform active:scale-[0.98]"
           >
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-400/25 bg-rose-400/15 text-rose-400">
@@ -119,7 +136,7 @@ export function HomeScreen({
                 {t('home.addExpense')}
               </span>
               <span className="block text-[9px] text-white/35">
-                {t('common.comingSoon')}
+                {t('home.thisMonth')}
               </span>
             </span>
           </button>
@@ -130,19 +147,19 @@ export function HomeScreen({
         <div className="grid grid-cols-3 gap-2">
           <MiniStat
             label={t('home.income')}
-            value={formatBDT(SUMMARY.income, lang)}
+            value={monthly.income}
             tone="mint"
             icon={<ArrowDownIcon className="h-3.5 w-3.5" />}
           />
           <MiniStat
             label={t('home.expense')}
-            value={formatBDT(SUMMARY.expense, lang)}
+            value={monthly.expense}
             tone="rose"
             icon={<ArrowUpIcon className="h-3.5 w-3.5" />}
           />
           <MiniStat
             label={t('home.savings')}
-            value={formatBDT(SUMMARY.savings, lang)}
+            value={monthly.savings}
             tone="gold"
             icon={<TakaIcon className="h-3.5 w-3.5" />}
           />
@@ -160,7 +177,7 @@ export function HomeScreen({
                 <span className="rounded-full border border-mint-400/30 bg-mint-400/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-mint-300">
                   {t('home.planBadge')}
                 </span>
-                <span className="text-[10px] font-semibold text-white/40">20%</span>
+                <span className="text-[10px] font-semibold text-white/40">45%</span>
               </div>
               <h3 className="mt-1.5 text-[13px] font-semibold text-white">
                 {t('home.planTitle')}
@@ -171,7 +188,7 @@ export function HomeScreen({
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-mint-500 via-mint-300 to-violet-400"
-                  style={{ width: '20%' }}
+                  style={{ width: '45%' }}
                 />
               </div>
             </div>
@@ -194,21 +211,35 @@ export function HomeScreen({
               <ChevronRightIcon className="h-3.5 w-3.5" />
             </button>
           </div>
-          <EmptyState
-            icon={<WalletIcon className="h-6 w-6" />}
-            title={t('home.emptyTitle')}
-            body={t('home.emptyBody')}
-            action={
-              <button
-                type="button"
-                onClick={() => onNavigate('reports')}
-                className="glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold text-white/70 transition-colors hover:text-white"
-              >
-                <ChartIcon className="h-3.5 w-3.5 text-violet-300" />
-                {t('reports.title')}
-              </button>
-            }
-          />
+
+          {recent.length > 0 ? (
+            <div className="mt-2 divide-y divide-white/[0.055]">
+              {recent.map((transaction) => (
+                <TransactionItem
+                  key={transaction.id}
+                  transaction={transaction}
+                  category={categoryById(categories, transaction.categoryId)}
+                  compact
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={<WalletIcon className="h-6 w-6" />}
+              title={t('home.emptyTitle')}
+              body={t('home.emptyBody')}
+              action={
+                <button
+                  type="button"
+                  onClick={() => onNavigate('reports')}
+                  className="glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold text-white/70 transition-colors hover:text-white"
+                >
+                  <ChartIcon className="h-3.5 w-3.5 text-violet-300" />
+                  {t('reports.title')}
+                </button>
+              }
+            />
+          )}
         </GlassCard>
       </Reveal>
 
@@ -231,7 +262,7 @@ function MiniStat({
   icon,
 }: {
   label: string
-  value: string
+  value: number
   tone: 'mint' | 'rose' | 'gold'
   icon: ReactNode
 }) {
@@ -252,9 +283,10 @@ function MiniStat({
         {icon}
         <span className="truncate text-[9px] font-medium text-white/45">{label}</span>
       </div>
-      <p className="amount-digits mt-1.5 truncate text-[12px] font-bold text-white/90">
-        {value}
-      </p>
+      <AnimatedAmount
+        value={value}
+        className="amount-digits mt-1.5 block truncate text-[12px] font-bold text-white/90"
+      />
     </div>
   )
 }

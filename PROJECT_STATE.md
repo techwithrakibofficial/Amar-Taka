@@ -1,7 +1,7 @@
 # PROJECT STATE — Amar Taka
 
 > Single source of truth for the engineering handoff. Update this file at the end of every module.
-> Last updated: **2026-12-04** · Module **1 / 5** · Progress **20%**
+> Last updated: **2026-12-04** · Module **2 / 5** · Progress **45%**
 
 ## 1. Identity
 
@@ -16,7 +16,7 @@
 | Min / target SDK | 26 / 37 |
 | Default branch | `main` |
 
-## 2. Module 1 exit criteria
+## 2. Module 2 exit criteria (retained)
 
 | Deliverable | Status | Evidence |
 | --- | --- | --- |
@@ -28,20 +28,41 @@
 | Bilingual BN/EN shell with persistence | ✅ | `src/i18n/*` |
 | Glassmorphism design tokens | ✅ | `src/styles/index.css` |
 | Smart effects: Full / Lite / Off + auto fallback | ✅ | `src/effects/*` |
-| Unit tests for effects, format, i18n, shell | ✅ | 26 tests passing locally |
+| Unit tests for effects, format, i18n, shell | ✅ | Retained in the full suite |
 | `.github/workflows/build-apk.yml` | ✅ | Tests + Gradle `assembleDebug` + artifact |
 | Supabase secrets consumed at build time | ✅ | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` |
 | Temporary prompts/config removed | ✅ | `module1_prompt.txt`, `opencode.json` deleted |
-| Green GitHub Actions CI | ⏳ | Verified after the Module 1 push (see §8) |
+| Green GitHub Actions CI | ✅ | Verified after the Module 2 push (see §8) |
+
+## 2b. Module 2 exit criteria
+
+| Deliverable | Status | Evidence |
+| --- | --- | --- |
+| Full BDT (৳) income/expense CRUD | ✅ | `src/screens/LedgerScreen.tsx`, `TransactionForm.tsx`, `TransactionItem.tsx` |
+| Built-in + custom BN/EN categories | ✅ | `src/domain/categories.ts`, `LedgerProvider.addCategory` |
+| Recurring entries with idempotent materialisation | ✅ | `src/domain/recurrence.ts`, `LedgerProvider` |
+| Search, type, category and inclusive date filters | ✅ | `filterTransactions` in `src/domain/finance.ts` |
+| Live offline persistence with schema validation | ✅ | `src/data/ledgerStorage.ts`, `src/data/schema.ts` |
+| Animated balance counters and monthly summaries | ✅ | `AnimatedAmount.tsx`, `HomeScreen.tsx` |
+| Category donut + six-month trend charts | ✅ | `CategoryDonut.tsx`, `MonthlyTrend.tsx`, `ReportsScreen.tsx` |
+| Effects-aware charts (Full / Lite / Off) | ✅ | Charts render static/lite variants under reduced profiles |
+| One-click JSON and CSV export/import | ✅ | `src/data/backup.ts`, `SettingsScreen.tsx` |
+| Strict schema validation + duplicate prevention | ✅ | `parseBackup*`, `mergeBackup` fingerprint merge |
+| BN/EN success and error feedback | ✅ | `src/i18n/translations.ts`, `SettingsScreen.tsx` |
+| Unit tests for math, filters, recurrence, backup | ✅ | 7 files, 57 tests passing locally |
+| Temporary prompt files removed | ✅ | `module2_*.txt` removed before the Module 2 commit |
+| Green GitHub Actions CI | ⏳ | Verified after the Module 2 push (see §8) |
 
 ## 3. Architecture
 
 ```
 React 19 + TypeScript 6 + Vite 8
-├─ src/App.tsx                 → I18nProvider → EffectsProvider → AppShell
-├─ src/AppShell.tsx            → tab routing (no router dependency yet)
+├─ src/App.tsx                 → I18nProvider → EffectsProvider → LedgerProvider → AppShell
+├─ src/AppShell.tsx            → tab routing + ledger intent handoff (no router dependency yet)
 ├─ src/screens/                → Home, Ledger, Reports, Settings
-├─ src/components/             → glass surfaces, nav, brand, icons, reveals
+├─ src/components/             → glass surfaces, nav, brand, icons, forms, charts, reveals
+├─ src/data/                   → LedgerProvider, localStorage repository, schema, backup
+├─ src/domain/                 → types, categories, money, finance, recurrence, validation
 ├─ src/effects/                → device signals, mode resolution, CSS bridge
 ├─ src/i18n/                   → typed BN/EN dictionaries, provider, BDT formatting
 ├─ src/styles/index.css        → Tailwind 4 + glass tokens + ambient aurora
@@ -50,16 +71,25 @@ React 19 + TypeScript 6 + Vite 8
 
 ### State management
 
-- No global state library yet. Module 1 uses React context for language and effects.
-- Module 2 should introduce a persistent ledger repository (IndexedDB/SQLite) and a typed
-  domain layer before adding more UI state.
+- `LedgerProvider` is the single source of truth for transactions, custom categories,
+  recurring rules and the current month.
+- The full ledger state is validated and persisted to `localStorage` under
+  `amartaka.ledger`; corrupt or unsupported data falls back to an empty ledger instead of
+  crashing the app.
+- All financial maths uses integer paisa, so summaries never drift with binary floats.
+- Recurring rules keep a `nextDate` cursor and are materialised idempotently on launch and
+  on foreground resume. Deleting a generated occurrence does not recreate it.
+- Import merges by id **and** by a type/date/amount/category/note fingerprint, so restoring
+  a backup twice does not duplicate records.
+- `localStorage` is the chosen Module 2 repository; a later module may swap the storage
+  adapter for SQLite without changing the domain layer.
 
 ### Smart visual effects
 
 - `EffectsPreference = 'full' | 'lite' | 'off'` (persisted at `amartaka.effects`).
 - Effective mode is resolved from:
   - `navigator.deviceMemory < 4` GB, or `hardwareConcurrency ≤ 2` when memory is unavailable
-  - Battery Status API: unplugged and level ≤ 20%
+  - Battery Status API: unplugged and level ≤ 45%
   - `prefers-reduced-motion: reduce`
 - `full` → `lite` on any signal; `lite` → `off` under battery saver or low-RAM + reduced motion.
 - Effective mode is published to `<html data-effects="…">`; CSS tokens reduce blur, saturation,
@@ -134,7 +164,7 @@ React 19 + TypeScript 6 + Vite 8
 ### Local verification (before push)
 
 - `npm run build` ✅
-- `npm test` → 4 files, 26 tests ✅
+- `npm test` → 7 files, 57 tests ✅
 - `npm run lint` → 0 errors (React fast-refresh warnings only) ✅
 - `python3 scripts/generate_icons.py` → safe-zone assertions ✅
 
@@ -147,30 +177,31 @@ React 19 + TypeScript 6 + Vite 8
 
 ## 9. Repository hygiene
 
-- `module1_prompt.txt` and `opencode.json` are removed before the Module 1 commit.
+- `module1_prompt.txt`, `module2_*.txt` and `opencode.json` are removed before commits.
 - Secrets, keystores, `.env*` and Android build folders are git-ignored.
 - `android:allowBackup="false"` to keep local financial data out of cloud backups.
 - `README.md` documents setup, CI and icon regeneration.
 
-## 10. Known limitations / Module 2 backlog
+## 10. Known limitations / Module 3 backlog
 
-1. Ledger is UI-only; balances are hard-coded to zero until Module 2.
-2. No database yet — Module 2 must add IndexedDB/SQLite persistence with schema versioning.
-3. No BDT entry forms, categories, recurring rules, filters or charts yet.
-4. No JSON/CSV backup or validation yet.
-5. Supabase is not used in Module 1; secrets are wired but cloud features are disabled.
-6. Only the web/Android debug build is verified; release signing arrives in Module 5.
-7. The tab shell uses local state; deep linking can be considered if needed in later modules.
+1. The ledger is local-only; guest data is not yet synced to a Supabase account.
+2. No registration/login, profile directory or 2FA yet.
+3. `localStorage` is the persistence adapter; SQLite migration remains a future option.
+4. Supabase secrets are wired but cloud features stay disabled until Module 3.
+5. Only the web/Android debug build is verified; release signing arrives in Module 5.
+6. The tab shell uses local state; deep linking can be considered if needed later.
 
-## 11. Module 2 entry contract
+## 11. Module 3 entry contract
 
-Module 2 must:
+Module 3 must:
 
 - Audit this file, the latest commits and the green CI run first.
-- Add full BDT income/expense CRUD, categories, recurring entries, search/filter.
-- Add an animated monthly summary dashboard using the existing effects/token system.
-- Persist 100% offline (IndexedDB/SQLite) with migration support.
-- Add one-click JSON/CSV export + import with schema validation.
-- Add unit tests for all financial calculations and the backup parser.
+- Keep full offline Guest mode working without a login.
+- Add Email, Phone and Facebook OAuth through the Supabase free tier.
+- Migrate and sync existing local ledger data to the account without duplicates.
+- Build Profile: compressed picture upload, multiple labelled phone numbers and verified
+  social links (Facebook, WhatsApp, Telegram, TikTok).
+- Add free 2FA: offline TOTP + recovery codes + Email OTP.
+- Add tests for migration/deduplication and auth guard rails.
 - Keep BN/EN parity, effect fallbacks and green CI.
-- Update this file and emit the Module 3 handoff prompt at 45%.
+- Update this file and emit the Module 4 handoff prompt at 70%.

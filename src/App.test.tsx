@@ -8,7 +8,7 @@ describe('Amar Taka shell', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Amar Taka' })).toBeInTheDocument()
     expect(screen.getByText('Personal Income & Expense Manager')).toBeInTheDocument()
-    expect(screen.getByText('Foundation is ready')).toBeInTheDocument()
+    expect(screen.getByText('Your live ledger is ready')).toBeInTheDocument()
   })
 
   it('switches to Bangla and back instantly', async () => {

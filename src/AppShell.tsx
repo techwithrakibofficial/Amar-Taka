@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { AmbientBackground } from './components/AmbientBackground'
 import { BottomNav, type TabId } from './components/BottomNav'
 import { TopBar } from './components/TopBar'
 import { useEffects } from './effects/EffectsProvider'
 import { useI18n } from './i18n/I18nProvider'
+import type { TransactionType } from './domain/types'
 import { HomeScreen } from './screens/HomeScreen'
 import { LedgerScreen } from './screens/LedgerScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
@@ -12,6 +13,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 
 export function AppShell() {
   const [tab, setTab] = useState<TabId>('home')
+  const [ledgerIntent, setLedgerIntent] = useState<TransactionType | null>(null)
   const { profile } = useEffects()
   const { t } = useI18n()
 
@@ -19,9 +21,21 @@ export function AppShell() {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [tab])
 
+  const navigate = useCallback((nextTab: TabId, action?: TransactionType) => {
+    if (nextTab === 'ledger') setLedgerIntent(action ?? null)
+    setTab(nextTab)
+  }, [])
+
+  const consumeLedgerIntent = useCallback(() => setLedgerIntent(null), [])
+
   const screens: Record<TabId, ReactNode> = {
-    home: <HomeScreen onNavigate={setTab} />,
-    ledger: <LedgerScreen />,
+    home: <HomeScreen onNavigate={navigate} />,
+    ledger: (
+      <LedgerScreen
+        initialAction={ledgerIntent}
+        onActionConsumed={consumeLedgerIntent}
+      />
+    ),
     reports: <ReportsScreen />,
     settings: <SettingsScreen />,
   }
