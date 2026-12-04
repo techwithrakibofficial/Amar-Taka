@@ -4,8 +4,6 @@ on:
   push:
     branches: [ "main" ]
     paths-ignore:
-      - 'Amar-Taka-A-to-Z-Roadmap.md'
-      - 'PROJECT_STATE.md'
       - '**/*.md'
       - 'icons.zip'
 
@@ -18,13 +16,13 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout Latest Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 2
 
       - name: Setup Node.js
         if: hashFiles('package.json') != ''
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
@@ -39,20 +37,17 @@ jobs:
 
       - name: Setup Java 21
         if: hashFiles('android/build.gradle') != ''
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        if: hashFiles('android/build.gradle') != ''
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform
         if: hashFiles('android/build.gradle') != ''
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-37" > /dev/null
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-37" > /dev/null
 
       - name: Verify Android Resource & Manifest Integrity
         if: hashFiles('android/build.gradle') != ''
