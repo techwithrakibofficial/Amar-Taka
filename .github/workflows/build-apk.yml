@@ -1,0 +1,86 @@
+name: Build Debug APK
+
+on:
+  push:
+    branches: ['main']
+    paths-ignore:
+      - '**/*.md'
+      - 'icons.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-apk:
+    name: Test & assemble Amar-Taka-v1.0.0-debug.apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install web dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android platform
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-37" > /dev/null
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Compile debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --stacktrace --no-daemon
+
+      - name: Rename APK artifact
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+            Amar-Taka-v1.0.0-debug.apk
+          sha256sum Amar-Taka-v1.0.0-debug.apk | tee apk-sha256.txt
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Amar-Taka-v1.0.0-debug
+          path: |
+            Amar-Taka-v1.0.0-debug.apk
+            apk-sha256.txt
+          if-no-files-found: error
+          retention-days: 30

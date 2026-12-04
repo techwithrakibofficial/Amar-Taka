@@ -6,14 +6,16 @@ on:
     paths-ignore:
       - 'Amar-Taka-A-to-Z-Roadmap.md'
       - 'PROJECT_STATE.md'
+      - '**/*.md'
+      - 'icons.zip'
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   audit-and-verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout Latest Code
         uses: actions/checkout@v4
@@ -24,18 +26,37 @@ jobs:
         if: hashFiles('package.json') != ''
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+          cache: 'npm'
 
       - name: Install, Lint, Type-Check & Test Only Changed Scope
         if: hashFiles('package.json') != ''
         run: |
-          npm install
+          npm ci --no-audit --no-fund
+          npm run lint
           npm run build
           if npm run | grep -q "test"; then npm test; fi
+
+      - name: Setup Java 21
+        if: hashFiles('android/build.gradle') != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        if: hashFiles('android/build.gradle') != ''
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        if: hashFiles('android/build.gradle') != ''
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-37" > /dev/null
 
       - name: Verify Android Resource & Manifest Integrity
         if: hashFiles('android/build.gradle') != ''
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew lintDebug
+          ./gradlew lintDebug --stacktrace --no-daemon
