@@ -28,6 +28,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+    lint {
+        // AGP 9's SARIF writer crashes on some long Bengali/emoji resource lines
+        // with ArrayIndexOutOfBoundsException. Keep HTML/text reports for CI.
+        sarifReport = false
+        htmlReport = true
+        textReport = true
+        xmlReport = false
+    }
 }
 
 dependencies {
