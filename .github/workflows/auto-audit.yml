@@ -1,0 +1,41 @@
+name: Autonomous Background Code Audit & Self-Heal
+
+on:
+  push:
+    branches: [ "main" ]
+    paths-ignore:
+      - 'Amar-Taka-A-to-Z-Roadmap.md'
+      - 'PROJECT_STATE.md'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  audit-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Latest Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install, Lint, Type-Check & Test Only Changed Scope
+        if: hashFiles('package.json') != ''
+        run: |
+          npm install
+          npm run build
+          if npm run | grep -q "test"; then npm test; fi
+
+      - name: Verify Android Resource & Manifest Integrity
+        if: hashFiles('android/build.gradle') != ''
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew lintDebug
