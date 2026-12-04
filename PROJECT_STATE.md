@@ -93,7 +93,7 @@ React 19 + TypeScript 6 + Vite 8
 
 | Tool | Version |
 | --- | --- |
-| Node (CI) | 22 |
+| Node (CI) | 24 |
 | React / React DOM | 19.3.1 |
 | TypeScript | 6.0.3 (JS compiler; TS 7 native lacks Android ARM binaries) |
 | Vite | 8.4.1 |
