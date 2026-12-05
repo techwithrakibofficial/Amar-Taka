@@ -1,0 +1,30 @@
+Act as Principal Android Architect, Full-Stack Security Engineer, and DevOps Automation Lead for Amar Taka (`com.techsomadhan.amartaka`).
+Read `PROJECT_STATE.md` and `AUDIT_REPORT.md` first to understand the exact existing codebase (Modules 1-3 are 70% complete; do NOT break or duplicate any existing code).
+
+Execute **MODULE 4 (70% -> 88%)** completely, autonomously, and silently until all tests, build, and lint pass, then update `PROJECT_STATE.md` and push to `origin main`:
+
+### 1. 100% Free Built-In App Lock (Offline Biometric + 4-Digit Salted/Hashed PIN)
+- **Web/TypeScript Security Layer (`src/security/` & `src/components/AppLockGate.tsx`):**
+  - Implement a 4-digit PIN setup, verify, change, and disable flow using Web Crypto API (`SHA-256` with random per-device salt stored in `localStorage`). Never store raw PINs.
+  - Add brute-force cooldown protection (e.g., 30s lockout after 5 wrong attempts) and optional recovery via existing 2FA backup codes if configured.
+  - Implement full-screen Glassmorphism `AppLockGate` overlay (bilingual BN/EN, respects `EffectsProvider` Full/Lite/Off) that locks on cold launch and whenever the app resumes from background (`visibilitychange` / Capacitor `appStateChange`) after an auto-lock timeout (`Immediate`, `1 min`, `5 min`).
+- **Native Android Biometric Bridge (`android/app/src/main/java/com/techsomadhan/amartaka/`):**
+  - Add `androidx.biometric:biometric:1.1.0` to `android/app/build.gradle` if not present.
+  - Implement a lightweight Capacitor plugin (`AppSecurityPlugin.java`) exposing `isBiometricAvailable()` and `authenticateBiometric(title, subtitle)` using `BiometricPrompt` (supports Fingerprint/Face + device credential fallback) and wire it to `AppLockGate` + `SettingsScreen` toggle.
+
+### 2. Play-Store-Safe Opt-In bKash / Nagad / Rocket / Upay / Bank Auto-Tracker
+- **Strict Play Store Compliance:**
+  - OFF by default. NEVER request `READ_SMS` or `RECEIVE_SMS` permissions in `AndroidManifest.xml`. NEVER prompt on app startup.
+  - When the user manually toggles Auto-Tracker ON in `SettingsScreen`, show a clear bilingual (BN/EN) **Privacy Disclosure Modal** explaining that transaction notifications are parsed 100% locally on-device and never leave the phone, with an "Open Notification Access Settings" button (`Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS`) and status checker.
+- **Native Android `NotificationListenerService` (`TransactionNotificationListener.java`):**
+  - Register `<service android:name=".TransactionNotificationListener" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">` in `AndroidManifest.xml` with `android.service.notification.NotificationListenerService` intent-filter.
+  - Filter incoming notifications from known Bangladesh MFS & bank packages/titles (`bKash`, `Nagad`, `Rocket`, `Upay`, `DBBL`, `UCB`, `City Bank`, `BRAC`, `Islami Bank`, `Dutch-Bangla`, etc.), extract the text locally, queue detected events in `SharedPreferences`, and expose `getPendingParsedTransactions()`, `clearPendingTransactions()`, `isNotificationAccessGranted()`, and `openNotificationAccessSettings()` via `AppSecurityPlugin.java`.
+- **On-Device Regex Parser & Manual SMS Paste Parser (`src/domain/smsParser.ts` + UI in `LedgerScreen` / `SettingsScreen`):**
+  - Write comprehensive regex parsers supporting both English and Bengali SMS/notification formats for **bKash, Nagad, Rocket, Upay, and major BD banks** (Cash In, Received Money, Send Money, Cash Out, Payment, Mobile Recharge, Bank Transfer, Card Purchase), extracting: `amount` (integer paisa), `type` (`income` | `expense`), `provider` (e.g., bKash/Nagad), `trxId` (for automatic duplicate prevention), `counterparty`/merchant, and `date`.
+  - Add a **"Paste SMS / নোটিফিকেশন পেস্ট করুন"** quick-import modal in `LedgerScreen` (and `SettingsScreen`) so users (including iOS/Web/offline users without Notification Listener enabled) can paste any bKash/Nagad/Bank SMS text, preview the parsed BDT transaction, and save it with 1 tap (with `trxId` deduplication).
+  - Auto-import queued native notifications on launch/resume when Auto-Tracker is enabled, showing a clean BN/EN Glassmorphism toast summary.
+
+### 3. Settings UI, Tests & Verification
+- Update `SettingsScreen.tsx` with clean bilingual sections for **App Lock (PIN + Biometric + Auto-Lock Timer)** and **bKash/Nagad Auto-Tracker & SMS Paste Parser**, and update the module progress indicator to `Module 4 of 5 · 88%`.
+- Write thorough Vitest unit tests covering PIN hashing/verification/lockout and Bengali/English SMS parsing + `trxId` deduplication for bKash, Nagad, Rocket, Upay, and Bank messages.
+- Run `npm run lint && npm test && npm run build`, fix any issues until 100% green, update `PROJECT_STATE.md` to 88% (Module 4 complete), and commit + push to `origin main`.

@@ -1,0 +1,16 @@
+Act as a Principal Android & Full-Stack Auditor. Perform a strict, read-only audit of this entire repository (Amar Taka - com.techsomadhan.amartaka) without modifying any source code, config files, or making any git commits/pushes.
+
+Inspect the full codebase, git history, `PROJECT_STATE.md`, `package.json`, `android/` directory, and `.github/workflows/` to verify exact completion status against our 5-Module Roadmap:
+- Module 1: Adaptive icons (`amar_taka_icon.png` 66% safe-zone + monochrome), bilingual (BN/EN) Glassmorphism UI shell (`HomeScreen`, `LedgerScreen`, `ReportsScreen`, `SettingsScreen`), Smart Visual Effects (Full/Lite/Off), CI/CD workflows.
+- Module 2: BDT (৳) Income & Expense CRUD, custom categories, recurring entries, search/filters, offline storage, animated counters/charts, JSON/CSV export & import with validation.
+- Module 3: Guest-first offline mode + Supabase Free Tier auto-sync (Email, Phone, Facebook OAuth), `ProfileScreen` (Avatar upload/compress, Multiple Phone Numbers manager, social links), free 2FA (Offline TOTP + backup codes + Email OTP).
+- Module 4: Offline Biometric + 4-digit salted/hashed PIN App Lock; Play-Store-safe opt-in `NotificationListenerService` + manual SMS paste parser for bKash/Nagad/Rocket/Upay/Banks (OFF by default, no `READ_SMS`).
+- Module 5: Dual Hybrid Updater (OTA + GitHub Releases API checker), 3-day mandatory APK update lifecycle modal/blocker, complete docs (`README.md`, `SECURITY.md`, `SETUP_GUIDE.md`), and Gradle APK build configuration.
+
+Output a clean, structured report directly to `AUDIT_REPORT.md` (and print a summary in terminal) covering ONLY these 4 sections:
+1. **Completed Features (Verified working in code)**
+2. **Incomplete / Partially Built Features (Started but missing logic, UI, or wiring)**
+3. **Not Started Features (Remaining from Module 4 & 5)**
+4. **Bugs, Build Errors & Security Risks (Specifically inspect why `.github/workflows/build-apk.yml` failed, TypeScript/Lint errors, missing Android permissions/manifest entries, or broken imports)**
+
+Strict Rule: Do NOT edit any existing project files. Only create/overwrite `AUDIT_REPORT.md`.
