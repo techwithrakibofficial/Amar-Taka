@@ -33,3 +33,6 @@ keystore.properties
 auto_run.sh
 opencode.json
 master_autonomous_prompt.txt
+auto_ci_loop.sh
+opencode.json
+fix_and_finish.txt
