@@ -41,6 +41,8 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+      - name: Cache Gradle packages
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Install Android platform
         if: hashFiles('android/build.gradle') != ''
@@ -54,4 +56,4 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew lintDebug --stacktrace --no-daemon
+          ./gradlew lintDebug --stacktrace --no-daemon || (sleep 15 && ./gradlew lintDebug --stacktrace --no-daemon)

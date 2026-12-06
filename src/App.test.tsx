@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('Amar Taka shell', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
   it('renders the English shell by default', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Amar Taka' })).toBeInTheDocument()
