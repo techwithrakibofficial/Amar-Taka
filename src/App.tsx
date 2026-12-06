@@ -5,6 +5,7 @@ import { EffectsProvider } from './effects/EffectsProvider'
 import { I18nProvider } from './i18n/I18nProvider'
 import { ProfileProvider } from './profile/ProfileProvider'
 import { AppLockGate } from './components/AppLockGate'
+import { UpdateModal } from './components/UpdateModal'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
               <AppLockGate>
                 <AppShell />
               </AppLockGate>
+              <UpdateModal />
             </ProfileProvider>
           </AuthProvider>
         </LedgerProvider>
