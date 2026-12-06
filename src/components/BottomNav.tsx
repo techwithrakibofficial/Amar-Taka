@@ -41,10 +41,10 @@ export function BottomNav({
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-30 safe-bottom"
+      className="fixed inset-x-0 bottom-0 z-30 safe-bottom pointer-events-none"
     >
-      <div className="mx-auto mb-2 w-[calc(100%-1.5rem)] max-w-md px-1">
-        <div className="glass flex items-stretch justify-between gap-0.5 rounded-[1.35rem] p-1.5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)]">
+      <div className="mx-auto mb-2 w-[calc(100%-1.25rem)] max-w-md px-1 pointer-events-auto">
+        <div className="flex items-center justify-between rounded-[1.6rem] border border-white/12 bg-night-900/90 p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.95)] backdrop-blur-2xl ring-1 ring-white/5">
           {TABS.map((tab) => {
             const Icon = tab.icon
             const isActive = active === tab.id
@@ -54,35 +54,25 @@ export function BottomNav({
                 type="button"
                 onClick={() => onChange(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-1 flex-col items-center gap-1 rounded-[1rem] px-1 py-2 transition-colors duration-200 ${
-                  isActive ? 'text-white' : 'text-white/45 hover:text-white/70'
+                className={`relative flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 transition-all duration-200 active:scale-95 ${
+                  isActive ? 'text-white font-bold' : 'text-white/40 hover:text-white/70'
                 }`}
               >
-                <span
-                  className={`absolute inset-0 rounded-[1rem] transition-opacity duration-200 ${
-                    isActive ? 'opacity-100' : 'opacity-0'
-                  }`}
-                  style={{
-                    background:
-                      'radial-gradient(circle at 50% 20%, rgba(75,227,176,0.22), rgba(139,92,246,0.10) 58%, transparent 80%)',
-                    boxShadow: isActive
-                      ? 'inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(255,255,255,0.07)'
-                      : undefined,
-                    transitionDuration: `${profile.transitionDuration * 1000}ms`,
-                  }}
-                  aria-hidden="true"
-                />
+                {isActive && (
+                  <span
+                    className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white/[0.12] to-white/[0.04] shadow-inner ring-1 ring-white/15"
+                    style={{ transitionDuration: `${profile.transitionDuration * 1000}ms` }}
+                    aria-hidden="true"
+                  />
+                )}
                 <Icon
                   className={`relative h-[20px] w-[20px] transition-transform duration-200 ${
-                    isActive ? 'scale-105 text-mint-300' : ''
+                    isActive ? 'scale-110 text-mint-300 drop-shadow-[0_2px_8px_rgba(110,231,183,0.4)]' : ''
                   }`}
                 />
-                <span className="relative text-[9.5px] font-semibold tracking-wide">
+                <span className="relative text-[9.5px] tracking-tight">
                   {t(tab.label)}
                 </span>
-                {isActive ? (
-                  <span className="absolute -top-px h-px w-7 rounded-full bg-gradient-to-r from-transparent via-mint-300 to-transparent" />
-                ) : null}
               </button>
             )
           })}
