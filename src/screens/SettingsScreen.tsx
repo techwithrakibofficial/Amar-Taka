@@ -13,6 +13,7 @@ import { formatNumber } from '../i18n/format'
 import { AppFooter } from '../components/AppFooter'
 import { EffectsControl } from '../components/EffectsControl'
 import { GlassCard } from '../components/GlassCard'
+import { SecuritySettingsCard } from '../components/SecuritySettingsCard'
 import { PageHeader } from '../components/PageHeader'
 import { Reveal } from '../components/Reveal'
 import {
@@ -196,6 +197,8 @@ export function SettingsScreen() {
           />
           <div className="mt-3">
             <EffectsControl />
+
+      <SecuritySettingsCard />
           </div>
         </GlassCard>
       </Reveal>
@@ -321,7 +324,7 @@ export function SettingsScreen() {
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-mint-500 via-mint-300 to-violet-400"
-                style={{ width: '70%' }}
+                style={{ width: '88%' }}
               />
             </div>
           </div>

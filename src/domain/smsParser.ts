@@ -1,4 +1,5 @@
-/** On-device SMS notification parser for bKash, Nagad, Rocket, Upay and
+/**
+ * On-device SMS notification parser for bKash, Nagad, Rocket, Upay and
  * major Bangladeshi bank notifications (BN/EN formats).
  * Parses locally and produces integer paisa amounts with trxId for dedup.
  */
@@ -17,7 +18,6 @@ export interface ParsedSmsTransaction {
 
 export const SMS_PARSER_STORAGE_KEY = 'amartaka.pendingTransactions';
 
-/** Known Bangladeshi MFS & bank packages/titles. */
 export const KNOWN_TRANSACTION_PACKAGES = [
   'bKash',
   'Nagad',
@@ -33,22 +33,20 @@ export const KNOWN_TRANSACTION_PACKAGES = [
   'Robi',
 ];
 
-/** Regex patterns for extracting trxId from various provider formats. */
 const TRX_ID_PATTERNS = [
-  /TrxID[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Trx ID[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Transaction ID[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Txn ID[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Transaction Id[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Ref[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Reference[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Ref No[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Reference No[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Transaction Ref[:. ]*([A-Za-z0-9]{8,20})/i,
-  /Txn Ref[:. ]*([A-Za-z0-9]{8,20})/i,
+  /TrxID[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Trx ID[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Transaction ID[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Txn ID[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Txn Id[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Ref[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Reference[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Ref No[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Reference No[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Transaction Ref[:.\s]*([A-Za-z0-9]{8,20})/i,
+  /Txn Ref[:.\s]*([A-Za-z0-9]{8,20})/i,
 ];
 
-/** Extract transaction ID from text (first matching pattern). */
 export function extractTrxId(text: string): string | undefined {
   for (const pattern of TRX_ID_PATTERNS) {
     const match = text.match(pattern);
@@ -59,26 +57,20 @@ export function extractTrxId(text: string): string | undefined {
   return undefined;
 }
 
-/** Extract transaction type (income/expense) from text. */
 export function extractTransactionType(text: string): 'income' | 'expense' | null {
   const lower = text.toLowerCase();
-
-  // Income patterns
   if (
     /\b(cash in|received money|got taka|deposit|credited|credit)\b/i.test(text) ||
-    lower.includes('ঠিক নেওয়া') ||
-    lower.includes('সম্পাদিত') ||
+    lower.includes('received') ||
     lower.includes('জমা') ||
-    lower.includes('dena')
+    lower.includes('সম্পাদিত')
   ) {
     return 'income';
   }
 
-  // Expense patterns
   if (
     /\b(cash out|send money|withdrawal|debited|debit|payment|purchase)\b/i.test(text) ||
     lower.includes('পাঠানো হয়েছে') ||
-    lower.includes('উর্ধ্বে') ||
     lower.includes('sent')
   ) {
     return 'expense';
@@ -87,7 +79,6 @@ export function extractTransactionType(text: string): 'income' | 'expense' | nul
   return null;
 }
 
-/** Normalize Bangla digits to Western digits in text. */
 function normalizeDigits(text: string): string {
   const bengaliDigits = '০১২৩৪৫৬৭৮৯';
   const westernDigits = '0123456789';
@@ -100,31 +91,19 @@ function normalizeDigits(text: string): string {
   return normalized;
 }
 
-/** Extract amount from text; returns integer paisa. */
 export function extractAmount(text: string): number | null {
   const normalized = normalizeDigits(text);
-
-  // Patterns: ৳100.00, Tk 100, 100 BDT, ৳ 1,234.56
   const patterns = [
-    /(?:৳|tk|taka|টাকা)\s*(\d{1,10}(?:[,.]\d{1,2})?)/i,
-    /(\d{1,10}(?:[,.]\d{1,2})?)\s*(?:BDT|bdt|taka|tk)/i,
-    /(\d{1,10}(?:[,.]\d{1,2})?)/,
+    /(?:৳|tk|taka|টাকা|bdt)\s*([\d,]+(?:\.\d{1,2})?)/i,
+    /([\d,]+(?:\.\d{1,2})?)\s*(?:bdt|taka|tk|টাকা|৳)/i,
+    /([\d,]+(?:\.\d{1,2})?)/,
   ];
-
   for (const pattern of patterns) {
     const match = normalized.match(pattern);
     if (match?.[1]) {
-      let amountStr = match[1].replace(/,/g, '');
-      // Normalize separator
-      if (amountStr.includes(',')) {
-        const parts = amountStr.split(',');
-        if (parts.length > 1) {
-          amountStr = parts.join('.');
-        }
-      }
-      const amount = parseFloat(amountStr);
+      const clean = match[1].replace(/,/g, '');
+      const amount = parseFloat(clean);
       if (isFinite(amount) && amount > 0 && amount <= 1000000000) {
-        // Round to integer paisa
         return Math.round(amount * 100);
       }
     }
@@ -132,7 +111,6 @@ export function extractAmount(text: string): number | null {
   return null;
 }
 
-/** Detect provider from known package names. */
 export function detectProvider(text: string): string | null {
   const lower = text.toLowerCase();
   for (const provider of ['bKash', 'Nagad', 'Rocket', 'Upay', 'DBBL', 'UCB', 'City Bank', 'BRAC', 'Islami Bank', 'Dutch-Bangla']) {
@@ -140,15 +118,17 @@ export function detectProvider(text: string): string | null {
       return provider;
     }
   }
+  if (lower.includes('trxid') || lower.includes('fee tk')) {
+    return 'bKash';
+  }
   return null;
 }
 
-/** Parse an SMS message into a ParsedSmsTransaction (if recognized). */
-export function parseSmsMessage(rawMessage: string): ParsedSmsTransaction | null {
+export function parseSmsMessage(rawMessage: string, defaultProvider?: string): ParsedSmsTransaction | null {
   const message = rawMessage.trim();
   if (!message) return null;
 
-  const provider = detectProvider(message);
+  const provider = detectProvider(message) || defaultProvider || (extractTrxId(message) ? 'bKash' : null);
   if (!provider) return null;
 
   const type = extractTransactionType(message);
@@ -159,14 +139,12 @@ export function parseSmsMessage(rawMessage: string): ParsedSmsTransaction | null
 
   const trxId = extractTrxId(message);
 
-  // Extract counter party / merchant (rough heuristic)
   let counterParty: string | undefined;
   const merchantMatch = message.match(/(?:to|from|merchant|shop|store|agent)[:\s]+([A-Za-z0-9\s,।]{2,80})/i);
   if (merchantMatch?.[1]) {
     counterParty = merchantMatch[1].trim();
   }
 
-  // Extract date (YYYY-MM-DD or known formats)
   let date: string | undefined;
   const dateMatch = message.match(/\b(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\b/);
   if (dateMatch?.[1]) {
@@ -186,7 +164,6 @@ export function parseSmsMessage(rawMessage: string): ParsedSmsTransaction | null
   };
 }
 
-/** Queue a parsed transaction into pending storage (dedup by trxId). */
 export function queuePendingTransaction(transaction: ParsedSmsTransaction): boolean {
   try {
     const existing = localStorage.getItem(SMS_PARSER_STORAGE_KEY);
@@ -194,13 +171,11 @@ export function queuePendingTransaction(transaction: ParsedSmsTransaction): bool
 
     if (transaction.trxId) {
       const exists = pending.some((t) => t.trxId === transaction.trxId);
-      if (exists) return false; // Already queued (duplicate)
+      if (exists) return false;
     }
 
     pending.push(transaction);
-    // Keep max 100 pending transactions
     if (pending.length > 100) pending = pending.slice(-100);
-
     localStorage.setItem(SMS_PARSER_STORAGE_KEY, JSON.stringify(pending));
     return true;
   } catch {
@@ -208,7 +183,6 @@ export function queuePendingTransaction(transaction: ParsedSmsTransaction): bool
   }
 }
 
-/** Get all pending parsed transactions. */
 export function getPendingParsedTransactions(): ParsedSmsTransaction[] {
   try {
     const existing = localStorage.getItem(SMS_PARSER_STORAGE_KEY);
@@ -219,11 +193,10 @@ export function getPendingParsedTransactions(): ParsedSmsTransaction[] {
   }
 }
 
-/** Clear all pending parsed transactions. */
 export function clearPendingTransactions(): void {
   try {
     localStorage.removeItem(SMS_PARSER_STORAGE_KEY);
   } catch {
-    // Ignore storage errors
+    // Ignore
   }
 }

@@ -15,7 +15,7 @@ const LOCKOUT_KEY = 'amartaka.pinLockoutExpires';
 const LOCKOUT_MS = 30_000;
 const MAX_WRONG_ATTEMPTS = 5;
 
-export type AutoLockTimeout = 'immediate' | '1 min' | '5 min';
+export type AutoLockTimeout = 'immediate' | '1 min' | '5 min' | 'off';
 
 export type AppLockConfig = {
   locked: boolean;
@@ -240,6 +240,8 @@ export function parseAutoLockTimeout(value: string): AutoLockTimeout {
       return '1 min';
     case '5 min':
       return '5 min';
+    case 'off':
+      return 'off';
     default:
       return '5 min';
   }
@@ -254,7 +256,39 @@ export function autoLockTimeoutMinutes(timeout: AutoLockTimeout): number {
       return 1;
     case '5 min':
       return 5;
+    case 'off':
+      return -1;
     default:
       return 5;
   }
+}
+
+
+export function getStoredAutoLockTimeout(): AutoLockTimeout {
+  try {
+    const raw = localStorage.getItem("amartaka.autoLockTimeout");
+    return raw ? parseAutoLockTimeout(raw) : "5 min";
+  } catch {
+    return "5 min";
+  }
+}
+
+export function setStoredAutoLockTimeout(timeout: AutoLockTimeout): void {
+  try {
+    localStorage.setItem("amartaka.autoLockTimeout", timeout);
+  } catch {}
+}
+
+export function isBiometricEnabled(): boolean {
+  try {
+    return localStorage.getItem("amartaka.biometricEnabled") === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function setBiometricEnabled(enabled: boolean): void {
+  try {
+    localStorage.setItem("amartaka.biometricEnabled", enabled ? "true" : "false");
+  } catch {}
 }
